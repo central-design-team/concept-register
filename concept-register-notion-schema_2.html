@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concept Register — Notion Database Schema</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --surface2: #F1EFE9;
+    --border: #E3E0D8;
+    --border-strong: #CCC9BE;
+    --text: #1A1916;
+    --text-muted: #6B6860;
+    --text-faint: #A09E99;
+    --accent: #2F6FED;
+    --accent-bg: #EBF0FD;
+    --green: #0D8050;
+    --green-bg: #E6F5EE;
+    --amber: #9A5800;
+    --amber-bg: #FEF3DC;
+    --purple: #5B3FBF;
+    --purple-bg: #EEEBFA;
+    --red: #C0392B;
+    --red-bg: #FDEBEA;
+    --gray: #555350;
+    --gray-bg: #EBEBEB;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Sora', sans-serif;
+    --radius: 6px;
+    --radius-lg: 10px;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  /* ---- LAYOUT ---- */
+  .page { max-width: 900px; margin: 0 auto; padding: 48px 32px 80px; }
+
+  .page-header { margin-bottom: 40px; }
+  .page-icon { font-size: 36px; margin-bottom: 12px; }
+  .page-title { font-size: 28px; font-weight: 600; letter-spacing: -0.5px; margin-bottom: 6px; }
+  .page-desc { font-size: 14px; color: var(--text-muted); max-width: 540px; line-height: 1.7; }
+
+  /* ---- TABS ---- */
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 32px; }
+  .tab { padding: 8px 16px; font-size: 13px; font-weight: 500; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; border-top: none; border-left: none; border-right: none; font-family: var(--sans); transition: color 0.15s; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ---- SECTION ---- */
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 12px; }
+
+  /* ---- PROPERTY ROWS (schema view) ---- */
+  .prop-group { margin-bottom: 28px; }
+  .prop-group-title { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-faint); padding: 6px 0; border-bottom: 1px solid var(--border); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .prop-group-title span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--text-faint); font-size: 11px; }
+
+  .prop-row { display: grid; grid-template-columns: 220px 110px 1fr; gap: 0; border-bottom: 1px solid var(--border); align-items: start; }
+  .prop-row:last-child { border-bottom: none; }
+  .prop-cell { padding: 10px 12px; font-size: 13px; }
+  .prop-cell:first-child { padding-left: 0; }
+  .prop-name { font-weight: 500; display: flex; align-items: center; gap: 8px; }
+  .prop-name .icon { font-size: 14px; opacity: 0.7; }
+  .prop-type { color: var(--text-muted); font-size: 12px; font-family: var(--mono); }
+  .prop-notes { color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+  .required-badge { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 3px; background: var(--green-bg); color: var(--green); letter-spacing: 0.04em; }
+  .optional-badge { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 3px; background: var(--accent-bg); color: var(--accent); letter-spacing: 0.04em; }
+  .gov-badge { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 3px; background: var(--purple-bg); color: var(--purple); letter-spacing: 0.04em; }
+
+  .prop-header { display: grid; grid-template-columns: 220px 110px 1fr; gap: 0; border-bottom: 2px solid var(--border-strong); padding-bottom: 8px; margin-bottom: 0; }
+  .prop-header .prop-cell { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-faint); padding: 6px 12px; }
+  .prop-header .prop-cell:first-child { padding-left: 0; }
+
+  /* ---- SELECT OPTIONS ---- */
+  .options-grid { display: flex; flex-direction: column; gap: 8px; }
+  .option-row { display: flex; align-items: flex-start; gap: 12px; }
+  .option-pill { font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 12px; white-space: nowrap; min-width: 90px; text-align: center; }
+  .option-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; padding-top: 2px; }
+  .pill-agreed { background: var(--green-bg); color: var(--green); }
+  .pill-draft { background: var(--accent-bg); color: var(--accent); }
+  .pill-contested { background: var(--amber-bg); color: var(--amber); }
+  .pill-deprecated { background: var(--gray-bg); color: var(--gray); }
+
+  /* ---- EXAMPLE ENTRY ---- */
+  .notion-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 24px; }
+  .notion-card-header { background: var(--surface2); padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .notion-card-title { font-weight: 600; font-size: 15px; }
+  .notion-card-id { font-family: var(--mono); font-size: 12px; color: var(--text-faint); background: var(--border); padding: 2px 8px; border-radius: 4px; }
+  .notion-props { padding: 4px 0; }
+  .notion-prop { display: flex; align-items: flex-start; gap: 0; border-bottom: 1px solid var(--border); }
+  .notion-prop:last-child { border-bottom: none; }
+  .notion-prop-label { width: 200px; flex-shrink: 0; padding: 10px 12px 10px 20px; font-size: 13px; color: var(--text-muted); display: flex; align-items: flex-start; gap: 6px; padding-top: 11px; }
+  .notion-prop-label .icon { opacity: 0.6; font-size: 13px; }
+  .notion-prop-value { flex: 1; padding: 10px 20px 10px 0; font-size: 13px; line-height: 1.6; }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; margin: 2px 3px 2px 0; }
+  .tag-blue { background: var(--accent-bg); color: var(--accent); }
+  .tag-green { background: var(--green-bg); color: var(--green); }
+  .tag-gray { background: var(--gray-bg); color: var(--gray); }
+  .mono-val { font-family: var(--mono); font-size: 12px; color: var(--text-muted); background: var(--surface2); padding: 2px 6px; border-radius: 3px; }
+
+  /* ---- RELATIONS DIAGRAM ---- */
+  .relations-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; }
+  .rel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .rel-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+  .rel-card-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); margin-bottom: 8px; }
+  .rel-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); padding: 4px 0; border-bottom: 1px solid var(--border); }
+  .rel-item:last-child { border-bottom: none; }
+  .rel-arrow { font-family: var(--mono); font-size: 11px; color: var(--text-faint); }
+  .rel-db { font-size: 12px; font-weight: 600; background: var(--surface2); padding: 2px 8px; border-radius: 4px; color: var(--text); }
+
+  /* ---- SETUP GUIDE ---- */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+  .step { display: flex; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--border); }
+  .step:last-child { border-bottom: none; }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .step-body { flex: 1; }
+  .step-title { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .step-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .step-code { font-family: var(--mono); font-size: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; margin-top: 10px; color: var(--text); line-height: 1.7; }
+  .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .step-tag { font-size: 12px; background: var(--surface2); border: 1px solid var(--border); padding: 3px 10px; border-radius: 4px; font-family: var(--mono); color: var(--text-muted); }
+
+  /* ---- VIEWS ---- */
+  .views-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .view-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; }
+  .view-card-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .view-icon { font-size: 16px; }
+  .view-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; }
+  .view-filters { font-size: 12px; color: var(--text-faint); font-family: var(--mono); line-height: 1.7; }
+
+  @media (max-width: 640px) {
+    .page { padding: 24px 16px 60px; }
+    .prop-row, .prop-header { grid-template-columns: 160px 90px 1fr; }
+    .rel-grid, .views-grid { grid-template-columns: 1fr; }
+    .notion-prop-label { width: 150px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="page-header">
+    <div class="page-icon">🗂️</div>
+    <h1 class="page-title">Concept Register — Notion Schema</h1>
+    <p class="page-desc">A complete database schema for managing a shared language taxonomy across joined-up public services. Implement in Notion as a full-page database.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="show('schema')">Database schema</button>
+    <button class="tab" onclick="show('example')">Example entry</button>
+    <button class="tab" onclick="show('relations')">Related databases</button>
+    <button class="tab" onclick="show('views')">Recommended views</button>
+    <button class="tab" onclick="show('setup')">Setup guide</button>
+  </div>
+
+  <!-- SCHEMA -->
+  <div id="schema" class="panel active">
+    <div class="prop-header">
+      <div class="prop-cell">Property name</div>
+      <div class="prop-cell">Notion type</div>
+      <div class="prop-cell">Notes</div>
+    </div>
+
+    <div class="prop-group">
+      <div class="prop-group-title">Core fields <span>— complete for every entry</span></div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">🔑</span> Concept ID <span class="required-badge">Required</span></div>
+        <div class="prop-cell prop-type">Title</div>
+        <div class="prop-cell prop-notes">Use as the primary key. Format: <code style="font-family:var(--mono);font-size:12px;background:var(--surface2);padding:1px 5px;border-radius:3px">CON-XXXX</code> — auto-increment in your numbering convention. Never reuse a deprecated ID. This field is the Title property in Notion.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">📝</span> Concept definition <span class="required-badge">Required</span></div>
+        <div class="prop-cell prop-type">Text</div>
+        <div class="prop-cell prop-notes">Plain English description of the real-world thing — not the word used for it. Written to be understood by someone with no service knowledge. This is the hardest field to write well and the most important to get right.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">👤</span> Staff-facing term <span class="required-badge">Required</span></div>
+        <div class="prop-cell prop-type">Text</div>
+        <div class="prop-cell prop-notes">Preferred term for use in internal systems, referrals, case notes, and professional communication. Single preferred form — variants go in the Synonyms field.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">🌐</span> Public-facing term <span class="required-badge">Required</span></div>
+        <div class="prop-cell prop-type">Text</div>
+        <div class="prop-cell prop-notes">Plain language term for use in letters, web content, and face-to-face communication. Should be validated with real users before being marked Agreed. Flag if not yet tested.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">🏷️</span> Confidence status <span class="required-badge">Required</span></div>
+        <div class="prop-cell prop-type">Select</div>
+        <div class="prop-cell prop-notes">
+          <div class="options-grid">
+            <div class="option-row"><span class="option-pill pill-agreed">Agreed</span><span class="option-desc">Board-approved. Safe to use in systems and content.</span></div>
+            <div class="option-row"><span class="option-pill pill-draft">Draft</span><span class="option-desc">From workshop, not yet reviewed. Do not use in systems.</span></div>
+            <div class="option-row"><span class="option-pill pill-contested">Contested</span><span class="option-desc">Active dispute. Document in Disputes field.</span></div>
+            <div class="option-row"><span class="option-pill pill-deprecated">Deprecated</span><span class="option-desc">No longer in use. Retained for legacy resolution.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prop-group">
+      <div class="prop-group-title">Extended fields <span>— complete when known</span></div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">⚖️</span> Legal / statutory term <span class="optional-badge">Extended</span></div>
+        <div class="prop-cell prop-type">Text</div>
+        <div class="prop-cell prop-notes">Term as it appears in legislation or statutory guidance. Include the source reference inline, e.g. <em>Housing Act 1996 s.193(2)</em>.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">🔀</span> Synonyms &amp; variants <span class="optional-badge">Extended</span></div>
+        <div class="prop-cell prop-type">Text</div>
+        <div class="prop-cell prop-notes">Other terms in active use — informal, regional, historical, or system-generated variants. Comma-separated. Retained so searches can resolve to the concept even when non-preferred terms are used.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">🚫</span> Deprecated terms <span class="optional-badge">Extended</span></div>
+        <div class="prop-cell prop-type">Text</div>
+        <div class="prop-cell prop-notes">Terms that were previously used and should be replaced. Kept so legacy documents and systems can be audited. Note the approximate period of use where known.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">🏢</span> Service areas <span class="optional-badge">Extended</span></div>
+        <div class="prop-cell prop-type">Multi-select</div>
+        <div class="prop-cell prop-notes">All service areas or teams that use or are affected by this concept. Drives scoping of who is consulted during review. Suggested options: Housing, Adult Social Care, Children's Services, Benefits, Environmental Health, Planning, Customer Services.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">💻</span> Systems using this term <span class="optional-badge">Extended</span></div>
+        <div class="prop-cell prop-type">Text</div>
+        <div class="prop-cell prop-notes">Named systems where this concept appears — with the specific field name or value used. Critical for data interoperability work. Format: <em>System name (field: FIELD_NAME)</em>. One system per line.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">🔗</span> Related concepts <span class="optional-badge">Extended</span></div>
+        <div class="prop-cell prop-type">Relation → Concept Register</div>
+        <div class="prop-cell prop-notes">Self-referential relation back to this same database. Links to upstream, downstream, or commonly confused concepts. Enables navigation of the semantic structure. See Relations tab for full setup.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">🔄</span> Replaces (if deprecated) <span class="optional-badge">Extended</span></div>
+        <div class="prop-cell prop-type">Relation → Concept Register</div>
+        <div class="prop-cell prop-notes">If status is Deprecated, link to the concept that supersedes this one. Allows legacy references to be resolved forward.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">🌍</span> Welsh / other language term <span class="optional-badge">Extended</span></div>
+        <div class="prop-cell prop-type">Text</div>
+        <div class="prop-cell prop-notes">Equivalent term in Welsh or other languages relevant to your area. Include source (e.g. official translation vs. working translation). One language per field — duplicate the field for additional languages.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">🧪</span> Public term tested? <span class="optional-badge">Extended</span></div>
+        <div class="prop-cell prop-type">Checkbox</div>
+        <div class="prop-cell prop-notes">Tick when the public-facing term has been validated with real users (usability testing, survey, or equivalent). Unticked entries should be flagged in the public-facing content view.</div>
+      </div>
+    </div>
+
+    <div class="prop-group">
+      <div class="prop-group-title">Governance fields <span>— maintain over time</span></div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">👤</span> Concept owner <span class="gov-badge">Governance</span></div>
+        <div class="prop-cell prop-type">Person</div>
+        <div class="prop-cell prop-notes">The Notion workspace member responsible for keeping this entry accurate. Use role-based assignment where possible. Primary point of contact when the concept needs review or a dispute arises.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">🏷️</span> Owner role title <span class="gov-badge">Governance</span></div>
+        <div class="prop-cell prop-type">Text</div>
+        <div class="prop-cell prop-notes">Job title of the owner — kept separately so ownership survives staff changes even when the Person field becomes a stale name. E.g. <em>Housing Strategy Manager</em>.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">⚠️</span> Disputes &amp; notes <span class="gov-badge">Governance</span></div>
+        <div class="prop-cell prop-type">Text</div>
+        <div class="prop-cell prop-notes">Any unresolved disagreements — which teams hold which position, what the sticking point is, and target resolution date. Never resolve disputes silently by just changing the term. Document the outcome here too.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">📅</span> Date added <span class="gov-badge">Governance</span></div>
+        <div class="prop-cell prop-type">Date</div>
+        <div class="prop-cell prop-notes">Date the concept was first entered into the register. Auto-set on creation where possible. Used for audit trail and to identify stale drafts.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">✅</span> Last reviewed <span class="gov-badge">Governance</span></div>
+        <div class="prop-cell prop-type">Date</div>
+        <div class="prop-cell prop-notes">Date this entry was last formally reviewed by the concept owner or editorial board. Update every time the entry is substantively checked, even if no changes are made.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">⏰</span> Next review due <span class="gov-badge">Governance</span></div>
+        <div class="prop-cell prop-type">Date</div>
+        <div class="prop-cell prop-notes">Set to 12 months after last review for stable concepts; 6 months for contested entries; immediately on any legislative change affecting this concept. Drive a filtered view from this field to surface overdue reviews.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">📋</span> Review notes <span class="gov-badge">Governance</span></div>
+        <div class="prop-cell prop-type">Relation → Review Log</div>
+        <div class="prop-cell prop-notes">Link to entries in a separate Review Log database, where each review cycle is documented. Allows a full audit trail without cluttering the main record. See Relations tab.</div>
+      </div>
+
+      <div class="prop-row">
+        <div class="prop-cell prop-name"><span class="icon">🔺</span> Review trigger <span class="gov-badge">Governance</span></div>
+        <div class="prop-cell prop-type">Multi-select</div>
+        <div class="prop-cell prop-notes">What prompted this review. Options: Scheduled, Legislative change, Policy update, Complaint / confusion report, System migration, User testing finding, Team request.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXAMPLE ENTRY -->
+  <div id="example" class="panel">
+    <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;line-height:1.6;">A completed entry for a concept at the housing/social care boundary — the kind that causes the most real-world confusion in joined-up services.</p>
+
+    <div class="notion-card">
+      <div class="notion-card-header">
+        <span style="font-size:18px">🏠</span>
+        <span class="notion-card-title">CON-0047 — Main housing duty</span>
+        <span class="notion-card-id">Contested</span>
+      </div>
+      <div class="notion-props">
+        <div class="notion-prop">
+          <div class="notion-prop-label"><span class="icon">📝</span> Concept definition</div>
+          <div class="notion-prop-value">The formal decision by a local authority that it has a legal duty under the Housing Act 1996 to secure settled accommodation for a person found to be homeless, eligible, in priority need, and not intentionally homeless.</div>
+        </div>
+        <div class="notion-prop">
+          <div class="notion-prop-label"><span class="icon">👤</span> Staff-facing term</div>
+          <div class="notion-prop-value">Main housing duty</div>
+        </div>
+        <div class="notion-prop">
+          <div class="notion-prop-label"><span class="icon">🌐</span> Public-facing term</div>
+          <div class="notion-prop-value">Decision that we must find you a home</div>
+        </div>
+        <div class="notion-prop">
+          <div class="notion-prop-label"><span class="icon">⚖️</span> Legal / statutory term</div>
+          <div class="notion-prop-value">Full housing duty — Housing Act 1996 s.193(2)</div>
+        </div>
+        <div class="notion-prop">
+          <div class="notion-prop-label"><span class="icon">🔀</span> Synonyms &amp; variants</div>
+          <div class="notion-prop-value">Full duty; s193 duty; main duty; accepted as homeless; owed the main duty</div>
+        </div>
+        <div class="notion-prop">
+          <div class="notion-prop-label"><span class="icon">🚫</span> Deprecated terms</div>
+          <div class="notion-prop-value">Priority need acceptance (pre-2002 usage)</div>
+        </div>
+        <div class="notion-prop">
+          <div class="notion-prop-label"><span class="icon">🏢</span> Service areas</div>
+          <div class="notion-prop-value">
+            <span class="tag tag-blue">Housing</span>
+            <span class="tag tag-blue">Adult Social Care</span>
+            <span class="tag tag-blue">Benefits</span>
+          </div>
+        </div>
+        <div class="notion-prop">
+          <div class="notion-prop-label"><span class="icon">💻</span> Systems using term</div>
+          <div class="notion-prop-value" style="font-size:13px;line-height:1.9">
+            <span class="mono-val">Northgate NPS → DUTY_TYPE = "MAIN"</span><br>
+            <span class="mono-val">Housing Register portal → status: "Duty owed"</span><br>
+            <span class="mono-val">Benefits system → flag: HD_ACCEPTED</span>
+          </div>
+        </div>
+        <div class="notion-prop">
+          <div class="notion-prop-label"><span class="icon">🔗</span> Related concepts</div>
+          <div class="notion-prop-value">
+            <span class="tag tag-green">CON-0044 Homelessness application</span>
+            <span class="tag tag-green">CON-0045 Eligibility assessment</span>
+            <span class="tag tag-green">CON-0051 Suitability review</span>
+            <span class="tag tag-green">CON-0058 Discharge of duty</span>
+          </div>
+        </div>
+        <div class="notion-prop">
+          <div class="notion-prop-label"><span class="icon">🧪</span> Public term tested?</div>
+          <div class="notion-prop-value">☑ Yes — January 2026 user testing</div>
+        </div>
+        <div class="notion-prop">
+          <div class="notion-prop-label"><span class="icon">🏷️</span> Confidence status</div>
+          <div class="notion-prop-value"><span class="option-pill pill-contested" style="font-size:12px;padding:3px 10px;border-radius:10px;">Contested</span></div>
+        </div>
+        <div class="notion-prop">
+          <div class="notion-prop-label"><span class="icon">⚠️</span> Disputes &amp; notes</div>
+          <div class="notion-prop-value">Housing Options team prefer "main duty" as shorthand. Legal services insist on "full duty" for correspondence to avoid confusion with interim duty. Public-facing term agreed and user-tested. Editorial board to resolve staff term by end of Q2 2026.</div>
+        </div>
+        <div class="notion-prop">
+          <div class="notion-prop-label"><span class="icon">👤</span> Concept owner</div>
+          <div class="notion-prop-value">Housing Strategy Manager</div>
+        </div>
+        <div class="notion-prop">
+          <div class="notion-prop-label"><span class="icon">✅</span> Last reviewed</div>
+          <div class="notion-prop-value">January 2026</div>
+        </div>
+        <div class="notion-prop">
+          <div class="notion-prop-label"><span class="icon">⏰</span> Next review due</div>
+          <div class="notion-prop-value">July 2026 (contested — 6-month cycle)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RELATIONS -->
+  <div id="relations" class="panel">
+    <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;line-height:1.6;">The Concept Register works best as part of a small cluster of linked databases. Here are the key relations to set up.</p>
+
+    <div class="relations-wrap">
+      <div class="rel-grid">
+        <div class="rel-card">
+          <div class="rel-card-title">Self-relation</div>
+          <div class="rel-item">
+            <span class="rel-db">Concept Register</span>
+            <span class="rel-arrow">↔</span>
+            <span class="rel-db">Concept Register</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:8px;line-height:1.5">Enable the Related concepts field. Notion supports self-relations. Set up two rollup fields to show linked concept IDs and staff terms in the card view.</p>
+        </div>
+
+        <div class="rel-card">
+          <div class="rel-card-title">Review Log</div>
+          <div class="rel-item">
+            <span class="rel-db">Concept Register</span>
+            <span class="rel-arrow">→</span>
+            <span class="rel-db">Review Log</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:8px;line-height:1.5">A separate database where each formal review is logged — date, reviewer, what changed, and why. Keeps the main record clean while preserving audit trail.</p>
+          <p style="font-size:12px;font-family:var(--mono);color:var(--text-faint);margin-top:8px">Fields: Concept (relation), Review date, Reviewer, Changes made, Trigger, Board approved?</p>
+        </div>
+
+        <div class="rel-card">
+          <div class="rel-card-title">Systems Register</div>
+          <div class="rel-item">
+            <span class="rel-db">Concept Register</span>
+            <span class="rel-arrow">→</span>
+            <span class="rel-db">Systems Register</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:8px;line-height:1.5">A database of your case management and data systems. Replace the free-text systems field with a proper relation — so you can filter all concepts used by a given system during a migration.</p>
+          <p style="font-size:12px;font-family:var(--mono);color:var(--text-faint);margin-top:8px">Fields: System name, Field name, Field value, Owner team, Data standard</p>
+        </div>
+
+        <div class="rel-card">
+          <div class="rel-card-title">Service Areas</div>
+          <div class="rel-item">
+            <span class="rel-db">Concept Register</span>
+            <span class="rel-arrow">→</span>
+            <span class="rel-db">Service Areas</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:8px;line-height:1.5">Optional — replace the Multi-select service areas field with a relation if you want service-level ownership records, contact lists, or to link concepts to service design documentation.</p>
+          <p style="font-size:12px;font-family:var(--mono);color:var(--text-faint);margin-top:8px">Fields: Service name, Lead officer, Concepts (rollup count), Last taxonomy review</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEWS -->
+  <div id="views" class="panel">
+    <p style="color:var(--text-muted);font-size:13px;margin-bottom:20px;line-height:1.6;">Set up these views on your Notion database to support different working patterns. Name them clearly — people use what they can find.</p>
+
+    <div class="views-grid">
+      <div class="view-card">
+        <div class="view-card-title"><span class="view-icon">📋</span> All concepts</div>
+        <div class="view-desc">Default table view. All entries, all fields visible. Used by the editorial board for bulk editing and review sessions.</div>
+        <div class="view-filters">Type: Table<br>Sort: Confidence status asc, then ID asc<br>Filter: none<br>Visible fields: all</div>
+      </div>
+
+      <div class="view-card">
+        <div class="view-card-title"><span class="view-icon">✅</span> Agreed terms</div>
+        <div class="view-desc">Stable, approved concepts only. The view to share with content designers, comms teams, and system owners as the authoritative reference.</div>
+        <div class="view-filters">Type: Table<br>Filter: Confidence status = Agreed<br>Sort: Staff-facing term asc<br>Visible: ID, Staff term, Public term, Service areas</div>
+      </div>
+
+      <div class="view-card">
+        <div class="view-card-title"><span class="view-icon">⚠️</span> Needs attention</div>
+        <div class="view-desc">Surfaced for the editorial board. Shows everything that is contested, overdue for review, or flagged with an open dispute.</div>
+        <div class="view-filters">Type: Table<br>Filter: Status = Contested OR Draft<br>OR: Next review due ≤ today<br>Sort: Next review due asc</div>
+      </div>
+
+      <div class="view-card">
+        <div class="view-card-title"><span class="view-icon">🗂️</span> By service area</div>
+        <div class="view-desc">Grouped by service area. Useful in cross-service workshops to show each team which concepts are theirs to own and review.</div>
+        <div class="view-filters">Type: Table<br>Group by: Service areas<br>Filter: Status ≠ Deprecated<br>Sort: Staff-facing term asc</div>
+      </div>
+
+      <div class="view-card">
+        <div class="view-card-title"><span class="view-icon">🎨</span> Board (kanban)</div>
+        <div class="view-desc">Kanban by confidence status. Drag concepts through Draft → Contested → Agreed as they progress through the governance process.</div>
+        <div class="view-filters">Type: Board<br>Group by: Confidence status<br>Card preview: Concept definition<br>Filter: Status ≠ Deprecated</div>
+      </div>
+
+      <div class="view-card">
+        <div class="view-card-title"><span class="view-icon">📅</span> Review calendar</div>
+        <div class="view-desc">Calendar view of upcoming reviews. Share with concept owners so they receive Notion reminders before their concepts become overdue.</div>
+        <div class="view-filters">Type: Calendar<br>Date field: Next review due<br>Filter: Status = Agreed or Contested<br>Show: Concept ID, Owner</div>
+      </div>
+
+      <div class="view-card">
+        <div class="view-card-title"><span class="view-icon">🌐</span> Public language</div>
+        <div class="view-desc">Stripped-back view showing only what public-facing staff need — the plain language terms and whether they've been user tested. No governance clutter.</div>
+        <div class="view-filters">Type: Table<br>Filter: Status = Agreed AND Public term tested = true<br>Visible: Staff term, Public term, Service areas<br>Hidden: all governance fields</div>
+      </div>
+
+      <div class="view-card">
+        <div class="view-card-title"><span class="view-icon">🗄️</span> Systems mapping</div>
+        <div class="view-desc">For data and digital teams. Shows what each concept is called in each system — the interoperability reference view.</div>
+        <div class="view-filters">Type: Table<br>Filter: Systems using term is not empty<br>Visible: ID, Staff term, Systems using term, Service areas<br>Sort: Service areas</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETUP GUIDE -->
+  <div id="setup" class="panel">
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Create the database</div>
+          <div class="step-desc">In Notion, create a new full-page database (not inline). Title it "Concept Register". Set the Title property name to "Concept ID". This is your primary key — it must never be renamed.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Add the core properties in order</div>
+          <div class="step-desc">Add properties in this order so your default table view starts clean. Use exact names to match the schema — consistency matters when other systems reference these later.</div>
+          <div class="step-tags">
+            <span class="step-tag">Concept definition · Text</span>
+            <span class="step-tag">Staff-facing term · Text</span>
+            <span class="step-tag">Public-facing term · Text</span>
+            <span class="step-tag">Confidence status · Select</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Configure the Confidence status select options</div>
+          <div class="step-desc">Add exactly these four options with colours. Do not add more — the controlled vocabulary is what makes this field useful as a filter.</div>
+          <div class="step-code">🟢 Agreed (green)<br>🔵 Draft (blue)<br>🟡 Contested (yellow/amber)<br>⚫ Deprecated (gray)</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">Add extended and governance properties</div>
+          <div class="step-desc">Add the remaining fields from the schema. For Service areas, pre-populate the multi-select options with your actual service names before anyone starts entering data — it's hard to rationalise later.</div>
+          <div class="step-tags">
+            <span class="step-tag">Legal / statutory term · Text</span>
+            <span class="step-tag">Synonyms & variants · Text</span>
+            <span class="step-tag">Deprecated terms · Text</span>
+            <span class="step-tag">Service areas · Multi-select</span>
+            <span class="step-tag">Systems using this term · Text</span>
+            <span class="step-tag">Public term tested? · Checkbox</span>
+            <span class="step-tag">Concept owner · Person</span>
+            <span class="step-tag">Owner role title · Text</span>
+            <span class="step-tag">Disputes & notes · Text</span>
+            <span class="step-tag">Date added · Date</span>
+            <span class="step-tag">Last reviewed · Date</span>
+            <span class="step-tag">Next review due · Date</span>
+            <span class="step-tag">Review trigger · Multi-select</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <div class="step-title">Set up the self-relation for Related concepts</div>
+          <div class="step-desc">Add a Relation property, select this same database as the target, and enable "Show on Related concepts" so the link appears on both records. Then add a Rollup to show the Staff-facing term of linked concepts without having to open each one.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <div class="step-title">Create the eight recommended views</div>
+          <div class="step-desc">Add each view from the Views tab. Name them clearly. Pin "Agreed terms" and "Needs attention" to the top — these are the two most-used views for day-to-day work and governance respectively.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">7</div>
+        <div class="step-body">
+          <div class="step-title">Set up Notion reminders for review dates</div>
+          <div class="step-desc">On the Next review due date field, enable the @mention reminder. Set it to notify the Concept owner 2 weeks before the review date. This replaces the need for a manual review tracking process.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">8</div>
+        <div class="step-body">
+          <div class="step-title">Lock the schema before first use</div>
+          <div class="step-desc">Once set up, use Notion's database lock feature to prevent accidental property deletion or renaming. Only the editorial board administrator should have permission to modify the schema. Document the schema version and date.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
